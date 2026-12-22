@@ -1,0 +1,19 @@
+name: diag-ig
+on:
+  workflow_dispatch:
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          H=garota.nomade
+          GB='Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'
+          for ua in "$GB" 'facebookexternalhit/1.1' 'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)' 'Twitterbot/1.0'; do
+            curl -s -o p.html -w "profile [$ua] %{http_code} %{size_download} %{url_effective}\n" -L -A "$ua" -H 'Accept-Language: en-US,en;q=0.9' https://www.instagram.com/$H/
+            echo "  biography=$(grep -c '\"biography\"' p.html) og=$(grep -o '<meta property=\"og:title\" content=\"[^\"]\{0,80\}' p.html | head -1)"
+          done
+          curl -s -o e.html -w "embed GB %{http_code} %{size_download}\n" -L -A "$GB" https://www.instagram.com/$H/embed/
+          echo "  contextJSON=$(grep -c contextJSON e.html) Mila=$(grep -c Mila e.html)"
+          curl -s -o w.json -w "web_profile_info %{http_code} %{size_download}\n" -A 'Mozilla/5.0' -H 'x-ig-app-id: 936619743392459' "https://www.instagram.com/api/v1/users/web_profile_info/?username=$H"
+          curl -s -o w2.json -w "i.instagram wpi %{http_code} %{size_download}\n" -A 'Mozilla/5.0' -H 'x-ig-app-id: 936619743392459' "https://i.instagram.com/api/v1/users/web_profile_info/?username=$H"
+          grep -o '"biography[^,]\{0,80\}' w.json | head -1
