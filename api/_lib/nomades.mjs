@@ -223,6 +223,25 @@ export function classifyCategory(handle = "", nome = "", bio = "") {
       };
     }
   }
+  // Dois nomes conhecidos ligados por "e"/"&" na bio (ex.: "por Flávio & Geisi")
+  const bioPairRx = /([A-Za-zÀ-ÿ]{2,})\s*(?:\be\b|&)\s*([A-Za-zÀ-ÿ]{2,})/gi;
+  const bioStr = String(bio || "");
+  let bp;
+  while ((bp = bioPairRx.exec(bioStr)) !== null) {
+    const n1 = normText(bp[1]);
+    const n2 = normText(bp[2]);
+    const k1 = FEMALE_NAMES.has(n1) || MALE_NAMES.has(n1);
+    const k2 = FEMALE_NAMES.has(n2) || MALE_NAMES.has(n2);
+    const cap = /^[A-ZÀ-Ý]/.test(bp[1]) && /^[A-ZÀ-Ý]/.test(bp[2]);
+    if ((k1 || k2) && cap && !NOT_NAMES.has(n1) && !NOT_NAMES.has(n2)) {
+      return {
+        categoria: "Casal",
+        confianca: "media",
+        motivo: 'Dois nomes na bio ("' + bp[1] + ' e ' + bp[2] + '") — confirme',
+      };
+    }
+  }
+
   const mCasalPlural = normText(nome + " " + bio).match(/\b(nomades digitais|viajantes|aventureiros|mochilando juntos|viajamos|moramos|largamos|decidimos|nosso sonho|nossa casa|nossa vida|juntos pelo mundo)\b/);
   if (mCasalPlural && /\b(nos|nossa|nosso|juntos|somos)\b/.test(normText(bio))) {
     return {
