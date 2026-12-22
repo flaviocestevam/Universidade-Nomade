@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+*.tgz
+*.tar.gz
+*.zip
+*.log
+*.tmp
+.vercel/
+node_modules/
+.env
+.env.*
