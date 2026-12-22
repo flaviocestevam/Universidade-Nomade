@@ -1,31 +1,26 @@
+async function one(H, ua = "Twitterbot/1.0") {
+  try {
+    const r = await fetch("https://www.instagram.com/" + H + "/", { headers: { "User-Agent": ua } });
+    const t = await r.text();
+    return t.includes("on Instagram: &quot;") ? t : "";
+  } catch { return ""; }
+}
 export default async function handler(req, res) {
   const H = String((req.query && req.query.h) || "garota.nomade").replace(/[^a-z0-9._]/gi, "");
-  const out = [];
-  // A: embed first, reuse cookies
-  for (let i = 0; i < 4; i++) {
-    const e = await fetch("https://www.instagram.com/" + H + "/embed/", { headers: { "User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" } });
-    await e.text();
-    const ck = (e.headers.getSetCookie ? e.headers.getSetCookie() : []).map((c) => c.split(";")[0]).join("; ");
-    const r = await fetch("https://www.instagram.com/" + H + "/", { headers: { "User-Agent": "Twitterbot/1.0", ...(ck ? { Cookie: ck } : {}) } });
-    const t = await r.text();
-    out.push("embedcookies[" + (ck ? ck.split(";").length : 0) + "] " + (t.includes("on Instagram: &quot;") ? "BIO" : "LOGIN"));
+  const mode = String((req.query && req.query.mode) || "par");
+  const t0 = Date.now();
+  let tries = 0, got = "";
+  if (mode === "par") {
+    // rounds of 3 parallel requests, up to 6 rounds
+    for (let round = 0; round < 6 && !got; round++) {
+      const rs = await Promise.all([one(H), one(H), one(H)]);
+      tries += 3;
+      got = rs.find(Boolean) || "";
+    }
+  } else if (mode === "hedge") {
+    // sequential with small spacing, up to 18
+    while (tries < 18 && !got) { tries++; got = await one(H); if (!got) await new Promise((r) => setTimeout(r, 150)); }
   }
-  // B: plain sequential retries up to 10, count attempts needed
-  let tries = 0, got = false;
-  while (tries < 10 && !got) {
-    tries++;
-    const r = await fetch("https://www.instagram.com/" + H + "/", { headers: { "User-Agent": "Twitterbot/1.0" } });
-    const t = await r.text();
-    if (t.includes("on Instagram: &quot;")) got = true;
-  }
-  out.push("retry10: got=" + got + " tries=" + tries);
-  tries = 0; got = false;
-  while (tries < 10 && !got) {
-    tries++;
-    const r = await fetch("https://www.instagram.com/" + H + "/", { headers: { "User-Agent": "Twitterbot/1.0" } });
-    const t = await r.text();
-    if (t.includes("on Instagram: &quot;")) got = true;
-  }
-  out.push("retry10b: got=" + got + " tries=" + tries);
-  res.status(200).json({ out });
+  const desc = (got.match(/<meta\s+content="([^"]*)"\s+name="description"/i) || [])[1] || "";
+  res.status(200).json({ mode, tries, got: !!got, ms: Date.now() - t0, desc: desc.slice(0, 200) });
 }
