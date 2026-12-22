@@ -91,6 +91,7 @@ export default async function handler(req, res) {
         motivo: catInfo.motivo,
         ig_ok: p.ig_ok,
         aviso: p.aviso,
+        dbg: p.dbg,
       });
     }
   }
