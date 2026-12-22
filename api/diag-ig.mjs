@@ -20,7 +20,7 @@ export default async function handler(req, res) {
       const txt = await r.text();
       const bio = (txt.match(/"biography":"((?:\\.|[^"\\])*)"/) || [])[1] || "";
       const og = (txt.match(/<meta\s+property="og:title"\s+content="([^"]*)"/i) || [])[1] || "";
-      return { name, status: r.status, final: r.url, len: txt.length, bio: bio.slice(0, 120), og: og.slice(0, 100), mila: txt.includes("Mila"), ctx: txt.includes("contextJSON") };
+      return { name, status: r.status, final: r.url, len: txt.length, bio: bio.slice(0, 120), og: og.slice(0, 100), mila: txt.includes("Mila"), desc: ((txt.match(/<meta\s+content="([^"]*)"\s+name="description"/i)||txt.match(/<meta\s+name="description"\s+content="([^"]*)"/i)||[])[1]||"").slice(0,400), img: ((txt.match(/<meta\s+property="og:image"\s+content="([^"]*)"/i)||[])[1]||"").slice(0,80), ctx: txt.includes("contextJSON") };
     } catch (e) {
       return { name, error: String(e && e.message || e) };
     } finally { clearTimeout(t); }
