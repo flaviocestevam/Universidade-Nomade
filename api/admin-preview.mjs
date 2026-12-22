@@ -67,7 +67,7 @@ export default async function handler(req, res) {
   }
 
   const novos = [];
-  const CONCURRENCY = 3;
+  const CONCURRENCY = 2;
   for (let i = 0; i < toFetch.length; i += CONCURRENCY) {
     const batch = toFetch.slice(i, i + CONCURRENCY);
     const results = await Promise.all(batch.map((slug) => fetchInstagramProfile(slug)));
@@ -91,7 +91,6 @@ export default async function handler(req, res) {
         motivo: catInfo.motivo,
         ig_ok: p.ig_ok,
         aviso: p.aviso,
-        dbg: p.dbg,
       });
     }
   }

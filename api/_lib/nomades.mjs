@@ -326,7 +326,7 @@ async function getText(url, ua, timeoutMs = 9000) {
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const resp = await fetch(url, {
-      headers: { "User-Agent": ua, "Accept-Language": "en-US,en;q=0.9", Accept: "text/html,*/*" },
+      headers: { "User-Agent": ua },
       redirect: "follow",
       signal: ctrl.signal,
     });
@@ -441,13 +441,13 @@ export async function fetchInstagramProfile(slug) {
   let page = null;
   let embed = null;
   let lastErr = "";
-  const dbg = [];
 
-  for (let attempt = 0; attempt < 3 && !(page && page.bioFound && page.foto); attempt++) {
-    if (attempt) await sleep(700 * attempt);
+  const started = Date.now();
+  for (let attempt = 0; attempt < 18 && !(page && page.bioFound && page.foto); attempt++) {
+    if (attempt) await sleep(attempt < 6 ? 150 : 400);
+    if (attempt >= 3 && Date.now() - started > 22000) break;
     const r = await getText(profileUrl, TWITTERBOT);
     const p = parseProfilePage(slug, r);
-    dbg.push({ a: attempt, st: r.status, url: (r.url || "").slice(0, 80), len: r.text.length, err: r.error || "", parsed: p ? { nome: p.nome, foto: !!p.foto, bio: p.bio.slice(0, 40), bioFound: p.bioFound } : null, desc: ((r.text.match(/<meta\s+content="([^"]*)"\s+name="description"/i) || [])[1] || "").slice(0, 200) });
     if (p) {
       page = {
         nome: p.nome || page?.nome || "",
@@ -496,7 +496,6 @@ export async function fetchInstagramProfile(slug) {
     bio,
     foto_url: foto,
     aviso,
-    dbg,
   };
 }
 
