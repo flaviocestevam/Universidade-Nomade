@@ -315,88 +315,147 @@ function unescapeHtml(s) {
 
 export async function fetchInstagramProfile(slug) {
   const url = "https://www.instagram.com/" + slug + "/";
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 10000);
-  try {
-    const resp = await fetch(url, {
+  const attempts = [
+    {
+      name: "googlebot-en",
       headers: {
         "User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
-        "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
       },
-      redirect: "follow",
-      signal: ctrl.signal,
-    });
-    const html = await resp.text();
-    if (!resp.ok || !html) {
-      return {
-        slug,
-        ig_ok: false,
-        nome: slug,
-        bio: "",
-        foto_url: "",
-        aviso: "Instagram retornou HTTP " + resp.status + " — você pode preencher nome/bio manualmente.",
-      };
-    }
+    },
+    {
+      name: "fbexternalhit",
+      headers: {
+        "User-Agent": "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
+        "Accept-Language": "en-US,en;q=0.9",
+      },
+    },
+    {
+      name: "whatsapp",
+      headers: {
+        "User-Agent": "WhatsApp/2.23.20.0 A",
+        "Accept-Language": "en-US,en;q=0.9",
+      },
+    },
+  ];
 
-    let nome = slug;
-    const mTitle = html.match(/<meta\s+property="og:title"\s+content="([^"]*)"/i) || html.match(/<title>([^<]*)<\/title>/i);
-    if (mTitle) {
-      let t = unescapeHtml(mTitle[1]).trim();
-      t = t.replace(/\s*\(@[^)]+\).*$/i, "").replace(/\s*[•·|]\s*Instagram.*$/i, "").trim();
-      if (t && !/^instagram$/i.test(t) && !/^login/i.test(t)) {
-        nome = t;
-      }
-    }
+  const isLoginWall = (respUrl, title, desc) => {
+    const u = String(respUrl || "").toLowerCase();
+    const t = String(title || "").trim().toLowerCase();
+    const d = String(desc || "").toLowerCase();
+    if (u.includes("/accounts/login")) return true;
+    if (t === "entrar" || t === "login" || t === "instagram" || t.startsWith("login •")) return true;
+    if (d.includes("bem-vindo novamente ao instagram") || d.includes("welcome back to instagram") || d.includes("create an account or log in")) return true;
+    return false;
+  };
 
-    let bioRaw = "";
-    const slugEsc = slug.replace(/[.*+?^()|[\]\\]/g, "\\$&");
-    const mBioExact = html.match(new RegExp('"username":"' + slugEsc + '"[^{}]*?"biography":"((?:\\\\.|[^"\\\\])*)"', "i"));
-    const mBioAny = mBioExact || html.match(/"biography":"((?:\\.|[^"\\])*)"/);
-    if (mBioAny) {
-      try {
-        bioRaw = JSON.parse('"' + mBioAny[1] + '"');
-      } catch {
-        bioRaw = mBioAny[1];
+  let best = null;
+  let lastErr = "";
+
+  for (const att of attempts) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    try {
+      const resp = await fetch(url, {
+        headers: att.headers,
+        redirect: "follow",
+        signal: ctrl.signal,
+      });
+      const html = await resp.text();
+      if (!resp.ok || !html) {
+        lastErr = "HTTP " + resp.status;
+        continue;
       }
-    }
-    if (!bioRaw) {
+
+      let rawTitle = "";
+      const mTitle = html.match(/<meta\s+property="og:title"\s+content="([^"]*)"/i) || html.match(/<title>([^<]*)<\/title>/i);
+      if (mTitle) rawTitle = unescapeHtml(mTitle[1]).trim();
+
+      let rawDesc = "";
       const mDesc = html.match(/<meta\s+(?:property="og:description"|name="description")\s+content="([^"]*)"/i);
-      if (mDesc) {
-        bioRaw = unescapeHtml(mDesc[1]);
-      }
-    }
+      if (mDesc) rawDesc = unescapeHtml(mDesc[1]).trim();
 
-    let fotoUrl = "";
-    const mImg = html.match(/<meta\s+property="og:image"\s+content="([^"]*)"/i);
-    if (mImg) {
-      const u = unescapeHtml(mImg[1]);
-      if (u && !/rsrc\.php|static\.cdninstagram\.com\/rsrc/i.test(u)) {
-        fotoUrl = u;
+      if (isLoginWall(resp.url, rawTitle, rawDesc)) {
+        lastErr = "login wall (" + att.name + ")";
+        continue;
       }
-    }
 
-    const bio = cleanBio(bioRaw);
-    const hasRealPage = nome !== slug || Boolean(bio) || Boolean(fotoUrl);
-    return {
-      slug,
-      ig_ok: hasRealPage,
-      nome,
-      bio,
-      foto_url: fotoUrl,
-      aviso: hasRealPage ? "" : "Instagram não retornou dados públicos completos (perfil privado ou limite temporário) — revise os campos abaixo.",
-    };
-  } catch (err) {
-    return {
-      slug,
-      ig_ok: false,
-      nome: slug,
-      bio: "",
-      foto_url: "",
-      aviso: "Não foi possível consultar o Instagram agora (" + (err?.name === "AbortError" ? "timeout" : "erro de rede") + ") — você pode preencher manualmente.",
-    };
-  } finally {
-    clearTimeout(timer);
+      let nome = slug;
+      if (rawTitle) {
+        const t = rawTitle
+          .replace(/\s*\(@[^)]+\).*$/i, "")
+          .replace(/\s*[•·|]\s*(?:Instagram|Fotos e v[ií]deos).*$/i, "")
+          .trim();
+        if (t && !/^(instagram|entrar|login)$/i.test(t)) {
+          nome = t;
+        }
+      }
+
+      let bioRaw = "";
+      const slugEsc = slug.replace(/[.*+?^()|[\]\]/g, "\$&");
+      const mBioExact = html.match(new RegExp('"username":"' + slugEsc + '"[^{}]*?"biography":"((?:\\.|[^"\\])*)"', "i"));
+      const mBioAny = mBioExact || html.match(/"biography":"((?:\.|[^"\])*)"/);
+      if (mBioAny) {
+        try {
+          bioRaw = JSON.parse('"' + mBioAny[1] + '"');
+        } catch {
+          bioRaw = mBioAny[1];
+        }
+      }
+      if (!bioRaw && rawDesc) {
+        // Só usa og:description se houver bio depois do padrão de contagem
+        const mAfter = rawDesc.match(/from\s+[^:]+:\s*"?([\s\S]+?)"?$/i) || rawDesc.match(/de\s+[^:]+:\s*"?([\s\S]+?)"?$/i);
+        if (mAfter && !/^(?:See Instagram|Veja as fotos)/i.test(mAfter[1])) {
+          bioRaw = mAfter[1];
+        }
+      }
+
+      let fotoUrl = "";
+      const mImg = html.match(/<meta\s+property="og:image"\s+content="([^"]*)"/i);
+      if (mImg) {
+        const u = unescapeHtml(mImg[1]);
+        if (u && !/rsrc\.php|static\.cdninstagram\.com\/rsrc/i.test(u)) {
+          fotoUrl = u;
+        }
+      }
+
+      const bio = cleanBio(bioRaw);
+      const cand = {
+        slug,
+        ig_ok: nome !== slug || Boolean(bio) || Boolean(fotoUrl),
+        nome,
+        bio,
+        foto_url: fotoUrl,
+        aviso: "",
+      };
+      if (cand.ig_ok && cand.bio && cand.foto_url) {
+        return cand;
+      }
+      if (!best || (cand.ig_ok && !best.ig_ok) || (cand.foto_url && !best.foto_url)) {
+        best = cand;
+      }
+    } catch (err) {
+      lastErr = err?.name === "AbortError" ? "timeout" : "erro de rede";
+    } finally {
+      clearTimeout(timer);
+    }
   }
+
+  if (best && best.ig_ok) {
+    if (!best.bio) {
+      best.aviso = "Foto e nome carregados do Instagram; a bio não veio pública (você pode colar ou editar abaixo).";
+    }
+    return best;
+  }
+
+  return {
+    slug,
+    ig_ok: false,
+    nome: slug,
+    bio: "",
+    foto_url: "",
+    aviso: "Instagram limitou a prévia pública (" + (lastErr || "sem dados") + ") — preencha nome/bio e escolha a categoria abaixo.",
+  };
 }
 
 export async function loadExistingNomades() {

@@ -156,15 +156,29 @@ def http_get(url, timeout=20):
 
 
 def fetch_og_image_url(slug):
-    try:
-        st, raw, _ = http_get(f'https://www.instagram.com/{slug}/', timeout=20)
-        if st != 200:
-            return ''
-        page = raw.decode('utf-8', errors='ignore')
-        m = re.search(r'<meta property="og:image" content="([^"]*)"', page)
-        return html.unescape(m.group(1)) if m else ''
-    except Exception:
-        return ''
+    uas = [
+        UA,
+        'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)',
+        'WhatsApp/2.23.20.0 A',
+    ]
+    for ua in uas:
+        try:
+            req = urllib.request.Request(
+                f'https://www.instagram.com/{slug}/',
+                headers={'User-Agent': ua, 'Accept-Language': 'en-US,en;q=0.9'},
+            )
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                if resp.status != 200:
+                    continue
+                page = resp.read().decode('utf-8', errors='ignore')
+                m = re.search(r'<meta property="og:image" content="([^"]*)"', page)
+                if m:
+                    u = html.unescape(m.group(1))
+                    if u and 'rsrc.php' not in u:
+                        return u
+        except Exception:
+            continue
+    return ''
 
 
 def download_photo(slug, foto_url, existing_hashes):
