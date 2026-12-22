@@ -392,9 +392,9 @@ export async function fetchInstagramProfile(slug) {
       }
 
       let bioRaw = "";
-      const slugEsc = slug.replace(/[.*+?^()|[\]\]/g, "\$&");
+      const slugEsc = slug.replace(/[.*+?^()|[\]\\]/g, "\\$&");
       const mBioExact = html.match(new RegExp('"username":"' + slugEsc + '"[^{}]*?"biography":"((?:\\.|[^"\\])*)"', "i"));
-      const mBioAny = mBioExact || html.match(/"biography":"((?:\.|[^"\])*)"/);
+      const mBioAny = mBioExact || html.match(/"biography":"((?:\\.|[^"\\])*)"/);
       if (mBioAny) {
         try {
           bioRaw = JSON.parse('"' + mBioAny[1] + '"');
