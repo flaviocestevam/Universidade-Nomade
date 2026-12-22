@@ -56,7 +56,7 @@ export default async function handler(req, res) {
     seen.add(slug);
 
     if (isBloqueado(slug, "")) {
-      bloqueados.push({ handle: "@" + slug, motivo: "Perfil na lista de bloqueio permanente (Nômade Raiz)" });
+      bloqueados.push({ motivo: "Este perfil não está disponível para cadastro." });
       continue;
     }
     if (existing.slugs.has(slug)) {
@@ -73,7 +73,7 @@ export default async function handler(req, res) {
     const results = await Promise.all(batch.map((slug) => fetchInstagramProfile(slug)));
     for (const p of results) {
       if (isBloqueado(p.slug, p.nome)) {
-        bloqueados.push({ handle: "@" + p.slug, motivo: "Nome/perfil na lista de bloqueio permanente (Nômade Raiz)" });
+        bloqueados.push({ motivo: "Este perfil não está disponível para cadastro." });
         continue;
       }
       const catInfo = classifyCategory(p.slug, p.nome, p.bio);

@@ -88,7 +88,7 @@ textarea{min-height:140px;resize:vertical;font-family:ui-monospace,SFMono-Regula
 
   <section class="card" id="sec-input">
     <h2>1. Colar perfis do Instagram</h2>
-    <p class="sub">Cole 1 ou várias URLs do Instagram (uma por linha) ou @handles. O sistema puxa foto e bio reais, bloqueia duplicatas e Nômade Raiz, e sugere a categoria por regras reais (nunca aleatória).</p>
+    <p class="sub">Cole 1 ou várias URLs do Instagram (uma por linha) ou @handles. O sistema puxa foto e bio reais, bloqueia duplicatas, e sugere a categoria por regras reais (nunca aleatória).</p>
     <label for="inp-urls">URLs ou @handles do Instagram (até 35 por lote)</label>
     <textarea id="inp-urls" placeholder="https://www.instagram.com/exemplo1/&#10;https://www.instagram.com/exemplo2/?utm_source=...&#10;@exemplo3"></textarea>
     <div class="row" style="margin-top:14px">
@@ -132,6 +132,12 @@ textarea{min-height:140px;resize:vertical;font-family:ui-monospace,SFMono-Regula
 <script>
 (function(){
   const $ = (id) => document.getElementById(id);
+  function showFatal(msg) {
+    const el = document.getElementById("input-msg");
+    if (el) { el.textContent = "Erro no painel: " + msg; el.className = "msg err"; el.classList.remove("hidden"); }
+  }
+  window.addEventListener("error", (e) => showFatal(e.message || "erro inesperado"));
+  window.addEventListener("unhandledrejection", (e) => showFatal((e.reason && e.reason.message) || "erro inesperado"));
   let CATS = [];
   let PROFS = [];
   let ITEMS = [];
@@ -189,7 +195,7 @@ textarea{min-height:140px;resize:vertical;font-family:ui-monospace,SFMono-Regula
       ITEMS = (res.novos || []).map((p) => ({ ...p, selected: true }));
 
       const skipItems = [];
-      (res.bloqueados || []).forEach((x) => skipItems.push("🚫 <b>" + esc(x.handle) + "</b> — " + esc(x.motivo)));
+      (res.bloqueados || []).forEach(() => skipItems.push("🚫 Este perfil não está disponível para cadastro."));
       (res.duplicados || []).forEach((x) => skipItems.push("⚠️ <b>" + esc(x.handle) + "</b> — " + esc(x.motivo)));
       (res.invalidos || []).forEach((x) => skipItems.push("❌ <b>" + esc(x.entrada) + "</b> — " + esc(x.motivo)));
       if (skipItems.length) {

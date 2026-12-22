@@ -56,7 +56,7 @@ export default async function handler(req, res) {
     seen.add(slug);
 
     if (isBloqueado(slug, nome)) {
-      errors.push("@" + slug + " está na lista de bloqueio permanente (Nômade Raiz) e não pode ser cadastrado.");
+      errors.push("Este perfil não está disponível para cadastro.");
       continue;
     }
     if (existing.slugs.has(slug)) {
