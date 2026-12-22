@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cadastro Privado de Nômades — Universidade Nômade</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#FF5A36">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23FF5A36'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='36' font-weight='800' fill='white' font-family='Arial'%3EUN%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sand:#FFF8EE;--ink:#06283D;--mute:#556B7A;--coral:#FF5A36;--sea:#0E6B8A;
+  --ok:#137333;--ok-bg:#E6F4EA;--warn:#9A5B00;--warn-bg:#FEF7E0;--err:#B3261E;--err-bg:#FCE8E6;
+  --card:#fff;--border:rgba(6,40,61,.12);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--sand);color:var(--ink);line-height:1.45;-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding:18px 16px 80px}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:700 18px "Space Grotesk",sans-serif}
+.logo{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--coral);color:#fff;font-size:15px;font-weight:800}
+.pill{font-size:12.5px;font-weight:600;background:#fff;border:1px solid var(--border);border-radius:999px;padding:6px 12px;color:var(--mute)}
+.pill b{color:var(--coral)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:0 10px 30px -22px rgba(6,40,61,.35);margin-bottom:16px}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;margin:0 0 8px;letter-spacing:-.02em}
+h1{font-size:clamp(22px,5vw,30px)}
+h2{font-size:20px}
+p.sub{margin:0 0 16px;color:var(--mute);font-size:14.5px}
+label{display:block;font-size:13px;font-weight:600;margin:0 0 6px;color:var(--ink)}
+input[type=password],input[type=text],input[type=url],textarea,select{
+  width:100%;font:500 15px Inter,sans-serif;color:var(--ink);background:#fff;
+  border:1.5px solid var(--border);border-radius:13px;padding:12px 14px;outline:none;transition:border-color .15s,box-shadow .15s;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--coral);box-shadow:0 0 0 3px rgba(255,90,54,.16)}
+textarea{min-height:140px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font:600 15px Inter,sans-serif;border:none;border-radius:999px;padding:13px 22px;cursor:pointer;
+  background:var(--coral);color:#fff;transition:transform .12s,opacity .15s;min-height:46px;text-decoration:none;
+}
+.btn:hover{opacity:.94}
+.btn:active{transform:scale(.99)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-sec{background:#fff;color:var(--ink);border:1.5px solid var(--border)}
+.btn-sm{padding:8px 14px;font-size:13px;min-height:36px}
+.msg{padding:12px 14px;border-radius:13px;font-size:14px;margin-top:12px;font-weight:500}
+.msg.err{background:var(--err-bg);color:var(--err)}
+.msg.ok{background:var(--ok-bg);color:var(--ok)}
+.msg.warn{background:var(--warn-bg);color:var(--warn)}
+.hidden{display:none!important}
+.summary{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+.b-alta{background:var(--ok-bg);color:var(--ok)}
+.b-media{background:var(--warn-bg);color:var(--warn)}
+.b-revisar{background:var(--err-bg);color:var(--err)}
+.pcard{border:1.5px solid var(--border);border-radius:18px;padding:16px;margin-bottom:14px;background:#fff;transition:border-color .15s}
+.pcard.needs-review{border-color:rgba(179,38,30,.45);background:#FFFDFC}
+.pcard.unchecked{opacity:.55}
+.phead{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.pavatar{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#FF5A36,#FF9F1C);flex:0 0 auto;display:grid;place-items:center;color:#fff;font:700 18px "Space Grotesk",sans-serif;overflow:hidden}
+.pavatar img{width:100%;height:100%;object-fit:cover;display:block}
+.pmeta{flex:1;min-width:0}
+.phandle{font-size:13.5px;color:var(--mute);font-weight:600;word-break:break-all}
+.phandle a{color:var(--sea);text-decoration:none}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:640px){.pgrid{grid-template-columns:1fr}.btn{width:100%}.btn-sm{width:auto}}
+.motivo{font-size:12.5px;color:var(--mute);margin-top:5px}
+.aviso-ig{font-size:12.5px;color:var(--warn);background:var(--warn-bg);padding:8px 10px;border-radius:10px;margin-bottom:10px}
+.skip-list{font-size:13.5px;margin:0;padding-left:18px}
+.skip-list li{margin:4px 0}
+.sticky-bar{position:sticky;bottom:12px;background:rgba(6,40,61,.95);color:#fff;padding:12px 16px;border-radius:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 14px 30px -10px rgba(6,40,61,.55);z-index:20}
+.sticky-bar span{font-size:14px;font-weight:600}
+.check-wrap{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.check-wrap input{width:20px;height:20px;accent-color:var(--coral);cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hdr">
+    <a class="brand" href="/nomades" target="_blank" rel="noopener"><span class="logo">UN</span><span>Painel Privado · Nômades</span></a>
+    <div class="row">
+      <span class="pill" id="total-pill">Diretório: <b id="total-num">—</b></span>
+      <button type="button" class="btn btn-sec btn-sm hidden" id="btn-logout">Sair</button>
+    </div>
+  </header>
+
+  <section class="card" id="sec-login">
+    <h1>Acesso restrito</h1>
+    <p class="sub">Cadastro em lote de nômades direto no site — 0 tokens de IA, publicação automática via GitHub + Vercel.</p>
+    <form id="form-login">
+      <label for="inp-pwd">Senha do painel</label>
+      <div class="row" style="margin-bottom:14px">
+        <input id="inp-pwd" type="password" placeholder="Digite ou cole a senha" autocomplete="current-password" required style="flex:1;min-width:200px">
+        <button type="button" class="btn btn-sec btn-sm" id="btn-toggle-pwd">Mostrar</button>
+      </div>
+      <button type="submit" class="btn" id="btn-login">Entrar no painel</button>
+      <div class="msg err hidden" id="login-err"></div>
+    </form>
+  </section>
+
+  <section class="card hidden" id="sec-input">
+    <h2>1. Colar perfis do Instagram</h2>
+    <p class="sub">Cole 1 ou várias URLs do Instagram (uma por linha) ou @handles. O sistema puxa foto e bio reais, bloqueia duplicatas e Nômade Raiz, e sugere a categoria por regras reais (nunca aleatória).</p>
+    <label for="inp-urls">URLs ou @handles do Instagram (até 35 por lote)</label>
+    <textarea id="inp-urls" placeholder="https://www.instagram.com/exemplo1/&#10;https://www.instagram.com/exemplo2/?utm_source=...&#10;@exemplo3"></textarea>
+    <div class="row" style="margin-top:14px">
+      <button type="button" class="btn" id="btn-preview">Analisar perfis (0 tokens)</button>
+      <button type="button" class="btn btn-sec" id="btn-clear">Limpar</button>
+    </div>
+    <div class="msg hidden" id="input-msg"></div>
+  </section>
+
+  <section class="hidden" id="sec-review">
+    <div class="card" id="box-skipped" style="display:none">
+      <h3 style="margin-bottom:8px">Ignorados automaticamente</h3>
+      <ul class="skip-list" id="skip-list"></ul>
+    </div>
+
+    <div class="card">
+      <h2>2. Revisar categorias e confirmar</h2>
+      <p class="sub">Confira a foto, a bio e a categoria sugerida. Perfis marcados em vermelho (<b>Revisar</b>) exigem sua escolha antes de publicar.</p>
+      <div class="summary" id="review-summary"></div>
+      <div id="cards-container"></div>
+    </div>
+
+    <div class="sticky-bar" id="sticky-bar">
+      <span id="publish-hint">0 perfis prontos</span>
+      <button type="button" class="btn" id="btn-publish">Publicar no site</button>
+    </div>
+    <div class="msg hidden" id="publish-msg"></div>
+  </section>
+
+  <section class="card hidden" id="sec-done">
+    <h2>Cadastro enviado para publicação!</h2>
+    <p class="sub" id="done-text"></p>
+    <div class="row" style="margin-top:12px">
+      <a class="btn" id="link-actions" href="#" target="_blank" rel="noopener">Acompanhar no GitHub Actions ↗</a>
+      <a class="btn btn-sec" href="/nomades" target="_blank" rel="noopener">Abrir /nomades ↗</a>
+      <button type="button" class="btn btn-sec" id="btn-new-batch">Cadastrar novo lote</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  let PASSWORD = sessionStorage.getItem("un_admin_pwd") || "";
+  let CATS = [];
+  let PROFS = [];
+  let ITEMS = [];
+
+  function showMsg(el, text, cls) {
+    el.textContent = text;
+    el.className = "msg " + cls;
+    el.classList.remove("hidden");
+  }
+  function hideMsg(el) { el.classList.add("hidden"); }
+
+  async function api(path, body) {
+    const resp = await fetch(path, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-admin-password": PASSWORD,
+      },
+      body: JSON.stringify(body),
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) throw new Error(data.error || ("Erro HTTP " + resp.status));
+    return data;
+  }
+
+  function enterApp(info) {
+    $("total-num").textContent = info.total_atual || "—";
+    CATS = info.categorias || [];
+    PROFS = info.profissoes || [];
+    $("sec-login").classList.add("hidden");
+    $("sec-input").classList.remove("hidden");
+    $("btn-logout").classList.remove("hidden");
+  }
+
+  $("btn-toggle-pwd").addEventListener("click", () => {
+    const inp = $("inp-pwd");
+    const isPwd = inp.type === "password";
+    inp.type = isPwd ? "text" : "password";
+    $("btn-toggle-pwd").textContent = isPwd ? "Ocultar" : "Mostrar";
+  });
+
+  $("btn-logout").addEventListener("click", () => {
+    PASSWORD = "";
+    sessionStorage.removeItem("un_admin_pwd");
+    $("inp-pwd").value = "";
+    $("sec-login").classList.remove("hidden");
+    $("sec-input").classList.add("hidden");
+    $("sec-review").classList.add("hidden");
+    $("sec-done").classList.add("hidden");
+    $("btn-logout").classList.add("hidden");
+  });
+
+  $("form-login").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    hideMsg($("login-err"));
+    PASSWORD = $("inp-pwd").value.trim();
+    if (!PASSWORD) return;
+    const btn = $("btn-login");
+    btn.disabled = true; btn.textContent = "Verificando...";
+    try {
+      const info = await api("/api/admin-preview", { ping: true });
+      sessionStorage.setItem("un_admin_pwd", PASSWORD);
+      enterApp(info);
+    } catch (err) {
+      PASSWORD = "";
+      showMsg($("login-err"), err.message, "err");
+    } finally {
+      btn.disabled = false; btn.textContent = "Entrar no painel";
+    }
+  });
+
+  if (PASSWORD) {
+    api("/api/admin-preview", { ping: true })
+      .then(enterApp)
+      .catch(() => { PASSWORD = ""; sessionStorage.removeItem("un_admin_pwd"); });
+  }
+
+  $("btn-clear").addEventListener("click", () => {
+    $("inp-urls").value = "";
+    hideMsg($("input-msg"));
+  });
+
+  $("btn-preview").addEventListener("click", async () => {
+    hideMsg($("input-msg"));
+    hideMsg($("publish-msg"));
+    const urls = $("inp-urls").value.trim();
+    if (!urls) return showMsg($("input-msg"), "Cole pelo menos uma URL ou @handle do Instagram.", "err");
+
+    const btn = $("btn-preview");
+    btn.disabled = true; btn.textContent = "Analisando perfis no Instagram...";
+    try {
+      const res = await api("/api/admin-preview", { urls });
+      $("total-num").textContent = res.total_atual || "—";
+      CATS = res.categorias || CATS;
+      PROFS = res.profissoes || PROFS;
+      ITEMS = (res.novos || []).map((p) => ({ ...p, selected: true }));
+
+      const skipItems = [];
+      (res.bloqueados || []).forEach((x) => skipItems.push("🚫 <b>" + esc(x.handle) + "</b> — " + esc(x.motivo)));
+      (res.duplicados || []).forEach((x) => skipItems.push("⚠️ <b>" + esc(x.handle) + "</b> — " + esc(x.motivo)));
+      (res.invalidos || []).forEach((x) => skipItems.push("❌ <b>" + esc(x.entrada) + "</b> — " + esc(x.motivo)));
+      if (skipItems.length) {
+        $("skip-list").innerHTML = skipItems.map((s) => "<li>" + s + "</li>").join("");
+        $("box-skipped").style.display = "block";
+      } else {
+        $("box-skipped").style.display = "none";
+      }
+
+      if (!ITEMS.length) {
+        $("sec-review").classList.remove("hidden");
+        $("cards-container").innerHTML = '<p class="sub">Nenhum perfil novo para cadastrar neste lote.</p>';
+        $("review-summary").innerHTML = "";
+        updatePublishBar();
+        return;
+      }
+
+      renderCards();
+      $("sec-done").classList.add("hidden");
+      $("sec-review").classList.remove("hidden");
+      $("sec-review").scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (err) {
+      showMsg($("input-msg"), err.message, "err");
+    } finally {
+      btn.disabled = false; btn.textContent = "Analisar perfis (0 tokens)";
+    }
+  });
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  }
+  function initials(nome, handle) {
+    const w = String(nome || handle || "UN").trim().split(/[\s._-]+/).filter(Boolean);
+    return (w.length >= 2 ? w[0][0] + w[1][0] : (w[0] || "UN").slice(0, 2)).toUpperCase();
+  }
+
+  function renderCards() {
+    const cont = $("cards-container");
+    cont.innerHTML = "";
+    ITEMS.forEach((p, idx) => {
+      const card = document.createElement("div");
+      const needs = p.selected && !p.categoria;
+      card.className = "pcard" + (needs ? " needs-review" : "") + (!p.selected ? " unchecked" : "");
+      card.id = "pcard-" + idx;
+
+      const confLabel = p.confianca === "alta" ? "Confiança alta" : (p.confianca === "media" ? "Confiança média" : "Revisar categoria");
+      const confCls = p.confianca === "alta" ? "b-alta" : (p.confianca === "media" ? "b-media" : "b-revisar");
+
+      const catOpts = '<option value="">— Escolha a categoria (obrigatório) —</option>' +
+        CATS.map((c) => '<option value="' + esc(c) + '"' + (p.categoria === c ? " selected" : "") + ">" + esc(c) + "</option>").join("");
+      const profOpts = '<option value="">Sem profissão específica</option>' +
+        PROFS.map((pr) => '<option value="' + esc(pr) + '"' + (p.profissao === pr ? " selected" : "") + ">" + esc(pr) + "</option>").join("");
+
+      const avatarHtml = p.foto_url
+        ? '<img src="' + esc(p.foto_url) + '" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=\'' + esc(initials(p.nome, p.handle)) + '\'">'
+        : esc(initials(p.nome, p.handle));
+
+      card.innerHTML =
+        '<div class="phead">' +
+          '<label class="check-wrap" title="Incluir este perfil"><input type="checkbox" data-idx="' + idx + '" class="f-sel" ' + (p.selected ? "checked" : "") + '></label>' +
+          '<div class="pavatar">' + avatarHtml + '</div>' +
+          '<div class="pmeta">' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+              '<strong>@' + esc(p.handle) + '</strong>' +
+              '<span class="badge ' + confCls + '">' + confLabel + '</span>' +
+            '</div>' +
+            '<div class="phandle"><a href="https://www.instagram.com/' + esc(p.handle) + '/" target="_blank" rel="noopener">Abrir Instagram ↗</a></div>' +
+          '</div>' +
+        '</div>' +
+        (p.aviso ? '<div class="aviso-ig">' + esc(p.aviso) + '</div>' : '') +
+        '<div class="pgrid">' +
+          '<div><label>Nome exibido</label><input type="text" class="f-nome" data-idx="' + idx + '" value="' + esc(p.nome) + '"></div>' +
+          '<div><label>Categoria (7 oficiais)</label><select class="f-cat" data-idx="' + idx + '">' + catOpts + '</select><div class="motivo">' + esc(p.motivo || "") + '</div></div>' +
+          '<div><label>Profissão (opcional)</label><select class="f-prof" data-idx="' + idx + '">' + profOpts + '</select></div>' +
+          '<div><label>YouTube (opcional)</label><input type="url" class="f-yt" data-idx="' + idx + '" value="' + esc(p.youtube) + '" placeholder="https://www.youtube.com/@..."></div>' +
+        '</div>' +
+        '<div style="margin-top:10px"><label>Bio / Resumo (sem contagem de seguidores)</label><input type="text" class="f-bio" data-idx="' + idx + '" value="' + esc(p.bio) + '" placeholder="Resumo curto do perfil"></div>';
+
+      cont.appendChild(card);
+    });
+
+    cont.querySelectorAll(".f-sel").forEach((el) => el.addEventListener("change", (e) => {
+      const i = +e.target.dataset.idx;
+      ITEMS[i].selected = e.target.checked;
+      syncCardStyle(i);
+      updatePublishBar();
+    }));
+    cont.querySelectorAll(".f-nome").forEach((el) => el.addEventListener("input", (e) => { ITEMS[+e.target.dataset.idx].nome = e.target.value; }));
+    cont.querySelectorAll(".f-bio").forEach((el) => el.addEventListener("input", (e) => { ITEMS[+e.target.dataset.idx].bio = e.target.value; }));
+    cont.querySelectorAll(".f-prof").forEach((el) => el.addEventListener("change", (e) => { ITEMS[+e.target.dataset.idx].profissao = e.target.value; }));
+    cont.querySelectorAll(".f-yt").forEach((el) => el.addEventListener("input", (e) => { ITEMS[+e.target.dataset.idx].youtube = e.target.value; }));
+    cont.querySelectorAll(".f-cat").forEach((el) => el.addEventListener("change", (e) => {
+      const i = +e.target.dataset.idx;
+      ITEMS[i].categoria = e.target.value;
+      syncCardStyle(i);
+      updatePublishBar();
+    }));
+
+    updatePublishBar();
+  }
+
+  function syncCardStyle(i) {
+    const c = $("pcard-" + i);
+    if (!c) return;
+    const p = ITEMS[i];
+    c.classList.toggle("unchecked", !p.selected);
+    c.classList.toggle("needs-review", p.selected && !p.categoria);
+  }
+
+  function updatePublishBar() {
+    const sel = ITEMS.filter((p) => p.selected);
+    const missing = sel.filter((p) => !p.categoria);
+    const media = sel.filter((p) => p.confianca === "media").length;
+
+    $("review-summary").innerHTML =
+      '<span class="badge b-alta">Selecionados: ' + sel.length + '</span>' +
+      '<span class="badge b-media">Confiança média: ' + media + '</span>' +
+      '<span class="badge ' + (missing.length ? "b-revisar" : "b-alta") + '">Falta categoria: ' + missing.length + '</span>';
+
+    const btn = $("btn-publish");
+    if (!sel.length) {
+      $("publish-hint").textContent = "Selecione ao menos 1 perfil";
+      btn.disabled = true;
+      btn.textContent = "Publicar no site";
+    } else if (missing.length) {
+      $("publish-hint").textContent = "Escolha a categoria de " + missing.length + " perfil(is) em vermelho";
+      btn.disabled = true;
+      btn.textContent = "Falta categoria (" + missing.length + ")";
+    } else {
+      $("publish-hint").textContent = sel.length + " perfil(is) prontos para publicação automática";
+      btn.disabled = false;
+      btn.textContent = "Publicar " + sel.length + " nômade(s) no site";
+    }
+  }
+
+  $("btn-publish").addEventListener("click", async () => {
+    hideMsg($("publish-msg"));
+    const sel = ITEMS.filter((p) => p.selected);
+    if (!sel.length || sel.some((p) => !p.categoria)) return;
+
+    const btn = $("btn-publish");
+    btn.disabled = true; btn.textContent = "Enviando para GitHub Actions...";
+    try {
+      const res = await api("/api/admin-publish", {
+        perfis: sel.map((p) => ({
+          handle: p.handle,
+          nome: p.nome.trim() || p.handle,
+          bio: p.bio.trim(),
+          categoria: p.categoria,
+          profissao: p.profissao,
+          foto_url: p.foto_url,
+          youtube: p.youtube.trim(),
+        })),
+      });
+      $("sec-review").classList.add("hidden");
+      $("done-text").textContent = res.enviados + " perfil(is) enviados (" + res.handles.join(", ") + "). O GitHub Actions já está baixando as fotos reais, gerando as páginas com @flaviocestevam fixo em 1º lugar e publicando automaticamente na Vercel (~45 segundos).";
+      $("link-actions").href = res.actions_url;
+      $("sec-done").classList.remove("hidden");
+      $("sec-done").scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (err) {
+      showMsg($("publish-msg"), err.message, "err");
+      updatePublishBar();
+    }
+  });
+
+  $("btn-new-batch").addEventListener("click", () => {
+    $("inp-urls").value = "";
+    ITEMS = [];
+    $("sec-done").classList.add("hidden");
+    $("sec-review").classList.add("hidden");
+    $("sec-input").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+})();
+<\/script>
+</body>
+</html>

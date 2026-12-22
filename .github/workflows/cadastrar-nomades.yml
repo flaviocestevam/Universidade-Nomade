@@ -1,0 +1,51 @@
+name: Cadastrar Nômades
+
+on:
+  repository_dispatch:
+    types: [cadastrar-nomades]
+  workflow_dispatch:
+    inputs:
+      payload:
+        description: 'JSON com {"perfis": [...]}'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cadastrar-nomades
+  cancel-in-progress: false
+
+jobs:
+  cadastrar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repositório
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Cadastrar perfis e regenerar diretório
+        env:
+          PAYLOAD_JSON: ${{ github.event_name == 'repository_dispatch' && toJson(github.event.client_payload) || github.event.inputs.payload }}
+        run: |
+          python3 _scripts/cadastrar_nomades.py
+
+      - name: Commit e push automático
+        run: |
+          git config user.name "Universidade Nômade Bot"
+          git config user.email "bot@universidadenomade.com.br"
+          git add assets/dados/nomades.json assets/nomades nomades sitemap.xml _scripts/dados_nomades.csv
+          if git diff --cached --quiet; then
+            echo "Nenhuma alteração para commitar."
+            exit 0
+          fi
+          COUNT=$(python3 -c "import json; print(len(json.load(open('assets/dados/nomades.json', encoding='utf-8'))))")
+          git commit -m "feat(nomades): cadastro automático via painel privado ($COUNT nômades)"
+          git push origin main
