@@ -59,28 +59,6 @@ export function isBloqueado(slug = "", nome = "") {
   return BLOCKLIST_NOMADES.has(ns) || ns.includes("nomaderaiz") || nn.includes("nomaderaiz");
 }
 
-export function verifyAuth(req) {
-  const expected = process.env.ADMIN_PASSWORD || "";
-  if (!expected) return { ok: false, reason: "ADMIN_PASSWORD não configurada no servidor." };
-  let provided = "";
-  const headerPwd = req.headers["x-admin-password"];
-  if (typeof headerPwd === "string" && headerPwd.trim()) {
-    provided = headerPwd.trim();
-  } else {
-    const auth = req.headers["authorization"];
-    if (typeof auth === "string" && auth.toLowerCase().startsWith("bearer ")) {
-      provided = auth.slice(7).trim();
-    }
-  }
-  if (!provided) return { ok: false, reason: "Senha não informada." };
-  const h1 = crypto.createHash("sha256").update(expected, "utf8").digest();
-  const h2 = crypto.createHash("sha256").update(provided, "utf8").digest();
-  if (!crypto.timingSafeEqual(h1, h2)) {
-    return { ok: false, reason: "Senha incorreta." };
-  }
-  return { ok: true };
-}
-
 export function parseHandle(raw) {
   let s = String(raw || "").trim();
   if (!s) return "";

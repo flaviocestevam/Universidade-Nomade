@@ -8,18 +8,12 @@ import {
   loadExistingNomades,
   parseBody,
   parseHandle,
-  verifyAuth,
 } from "./_lib/nomades.mjs";
 
 export default async function handler(req, res) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Método não permitido. Use POST." });
-  }
-
-  const auth = verifyAuth(req);
-  if (!auth.ok) {
-    return res.status(401).json({ error: auth.reason });
   }
 
   const body = parseBody(req);

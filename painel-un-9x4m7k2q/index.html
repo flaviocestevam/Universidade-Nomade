@@ -29,7 +29,7 @@ h1{font-size:clamp(22px,5vw,30px)}
 h2{font-size:20px}
 p.sub{margin:0 0 16px;color:var(--mute);font-size:14.5px}
 label{display:block;font-size:13px;font-weight:600;margin:0 0 6px;color:var(--ink)}
-input[type=password],input[type=text],input[type=url],textarea,select{
+input[type=text],input[type=url],textarea,select{
   width:100%;font:500 15px Inter,sans-serif;color:var(--ink);background:#fff;
   border:1.5px solid var(--border);border-radius:13px;padding:12px 14px;outline:none;transition:border-color .15s,box-shadow .15s;
 }
@@ -83,25 +83,10 @@ textarea{min-height:140px;resize:vertical;font-family:ui-monospace,SFMono-Regula
     <a class="brand" href="/nomades" target="_blank" rel="noopener"><span class="logo">UN</span><span>Painel Privado · Nômades</span></a>
     <div class="row">
       <span class="pill" id="total-pill">Diretório: <b id="total-num">—</b></span>
-      <button type="button" class="btn btn-sec btn-sm hidden" id="btn-logout">Sair</button>
     </div>
   </header>
 
-  <section class="card" id="sec-login">
-    <h1>Acesso restrito</h1>
-    <p class="sub">Cadastro em lote de nômades direto no site — 0 tokens de IA, publicação automática via GitHub + Vercel.</p>
-    <form id="form-login">
-      <label for="inp-pwd">Senha do painel</label>
-      <div class="row" style="margin-bottom:14px">
-        <input id="inp-pwd" type="password" placeholder="Digite ou cole a senha" autocomplete="current-password" required style="flex:1;min-width:200px">
-        <button type="button" class="btn btn-sec btn-sm" id="btn-toggle-pwd">Mostrar</button>
-      </div>
-      <button type="submit" class="btn" id="btn-login">Entrar no painel</button>
-      <div class="msg err hidden" id="login-err"></div>
-    </form>
-  </section>
-
-  <section class="card hidden" id="sec-input">
+  <section class="card" id="sec-input">
     <h2>1. Colar perfis do Instagram</h2>
     <p class="sub">Cole 1 ou várias URLs do Instagram (uma por linha) ou @handles. O sistema puxa foto e bio reais, bloqueia duplicatas e Nômade Raiz, e sugere a categoria por regras reais (nunca aleatória).</p>
     <label for="inp-urls">URLs ou @handles do Instagram (até 35 por lote)</label>
@@ -147,7 +132,6 @@ textarea{min-height:140px;resize:vertical;font-family:ui-monospace,SFMono-Regula
 <script>
 (function(){
   const $ = (id) => document.getElementById(id);
-  let PASSWORD = sessionStorage.getItem("un_admin_pwd") || "";
   let CATS = [];
   let PROFS = [];
   let ITEMS = [];
@@ -164,7 +148,6 @@ textarea{min-height:140px;resize:vertical;font-family:ui-monospace,SFMono-Regula
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-admin-password": PASSWORD,
       },
       body: JSON.stringify(body),
     });
@@ -173,57 +156,17 @@ textarea{min-height:140px;resize:vertical;font-family:ui-monospace,SFMono-Regula
     return data;
   }
 
-  function enterApp(info) {
-    $("total-num").textContent = info.total_atual || "—";
-    CATS = info.categorias || [];
-    PROFS = info.profissoes || [];
-    $("sec-login").classList.add("hidden");
-    $("sec-input").classList.remove("hidden");
-    $("btn-logout").classList.remove("hidden");
-  }
-
-  $("btn-toggle-pwd").addEventListener("click", () => {
-    const inp = $("inp-pwd");
-    const isPwd = inp.type === "password";
-    inp.type = isPwd ? "text" : "password";
-    $("btn-toggle-pwd").textContent = isPwd ? "Ocultar" : "Mostrar";
-  });
-
-  $("btn-logout").addEventListener("click", () => {
-    PASSWORD = "";
-    sessionStorage.removeItem("un_admin_pwd");
-    $("inp-pwd").value = "";
-    $("sec-login").classList.remove("hidden");
-    $("sec-input").classList.add("hidden");
-    $("sec-review").classList.add("hidden");
-    $("sec-done").classList.add("hidden");
-    $("btn-logout").classList.add("hidden");
-  });
-
-  $("form-login").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    hideMsg($("login-err"));
-    PASSWORD = $("inp-pwd").value.trim();
-    if (!PASSWORD) return;
-    const btn = $("btn-login");
-    btn.disabled = true; btn.textContent = "Verificando...";
+  async function loadInfo() {
     try {
       const info = await api("/api/admin-preview", { ping: true });
-      sessionStorage.setItem("un_admin_pwd", PASSWORD);
-      enterApp(info);
+      $("total-num").textContent = info.total_atual || "—";
+      CATS = info.categorias || [];
+      PROFS = info.profissoes || [];
     } catch (err) {
-      PASSWORD = "";
-      showMsg($("login-err"), err.message, "err");
-    } finally {
-      btn.disabled = false; btn.textContent = "Entrar no painel";
+      showMsg($("input-msg"), "Não foi possível carregar o painel: " + err.message, "err");
     }
-  });
-
-  if (PASSWORD) {
-    api("/api/admin-preview", { ping: true })
-      .then(enterApp)
-      .catch(() => { PASSWORD = ""; sessionStorage.removeItem("un_admin_pwd"); });
   }
+  loadInfo();
 
   $("btn-clear").addEventListener("click", () => {
     $("inp-urls").value = "";
