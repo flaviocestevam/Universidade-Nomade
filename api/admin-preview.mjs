@@ -67,7 +67,7 @@ export default async function handler(req, res) {
   }
 
   const novos = [];
-  const CONCURRENCY = 5;
+  const CONCURRENCY = 3;
   for (let i = 0; i < toFetch.length; i += CONCURRENCY) {
     const batch = toFetch.slice(i, i + CONCURRENCY);
     const results = await Promise.all(batch.map((slug) => fetchInstagramProfile(slug)));
@@ -83,6 +83,7 @@ export default async function handler(req, res) {
         nome: p.nome,
         bio: p.bio,
         foto_url: p.foto_url,
+        foto_preview: p.foto_url ? "/api/img-proxy?u=" + encodeURIComponent(p.foto_url) : "",
         youtube: "",
         profissao,
         categoria: catInfo.categoria,

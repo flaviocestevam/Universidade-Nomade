@@ -157,6 +157,7 @@ def http_get(url, timeout=20):
 
 def fetch_og_image_url(slug):
     uas = [
+        'Twitterbot/1.0',
         UA,
         'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)',
         'WhatsApp/2.23.20.0 A',
